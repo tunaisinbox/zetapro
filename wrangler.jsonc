@@ -21,6 +21,6 @@
     "ALLOWED_ORIGIN": ""
   }
 
-  // ▼ README の「3. KV をつなぐ」を終えたら、この行頭の「//」を外して、IDを貼る(カンマも忘れずに前の } の後ろへ)
-  // , "kv_namespaces": [ { "binding": "REQUESTS", "id": "ここにKVのIDを貼る" } ]
+   ▼ README の「3. KV をつなぐ」を終えたら、この行頭の「//」を外して、IDを貼る(カンマも忘れずに前の } の後ろへ)
+   , "kv_namespaces": [ { "binding": "REQUESTS", "id": "9622e3ca8fc6476588f3f1b7bc3aca39" } ]
 }
