@@ -1,0 +1,26 @@
+{
+  // Cloudflare のダッシュボードにある Worker の名前と同じにすること(違うときは書き換える)
+  "name": "zetapro",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+
+  // サイト本体(public/ の中身)を配信。/api/* だけ Worker のコードが先に動く
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // 画像生成(Workers AI)
+  "ai": { "binding": "AI" },
+
+  // 画像生成の上限など(数字は文字で書く)
+  "vars": {
+    "DAILY_LIMIT": "30",
+    "IP_HOURLY_LIMIT": "10",
+    "ALLOWED_ORIGIN": ""
+  }
+
+  // ▼ README の「3. KV をつなぐ」を終えたら、この行頭の「//」を外して、IDを貼る(カンマも忘れずに前の } の後ろへ)
+  // , "kv_namespaces": [ { "binding": "REQUESTS", "id": "ここにKVのIDを貼る" } ]
+}
