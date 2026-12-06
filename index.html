@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>トークプロフィールメーカー</title>
+<meta name="description" content="年齢・種族・性格をえらぶだけで、AIキャラチャット用のプロフィール文を作れます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5ff; --panel:#ffffff; --ink:#1d2340; --sub:#6b7094; --line:#dedcf3;
+  --accent:#6f5cff; --accent-ink:#ffffff; --mint:#8fe3cf; --pink:#ff9fb2;
+  --chip:#efedff; --chip-on:#1d2340; --chip-on-ink:#fff; --out:#1d2340; --out-ink:#f1f0ff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12142a; --panel:#1b1e3a; --ink:#ecebff; --sub:#a4a8cf; --line:#323662;
+    --accent:#9a8cff; --accent-ink:#12142a; --chip:#262a52; --chip-on:#8fe3cf; --chip-on-ink:#12142a;
+    --out:#0c0e20; --out-ink:#ecebff;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;line-height:1.7;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+header{padding:36px 20px 8px;max-width:1080px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,44px);font-weight:900;margin:0;letter-spacing:.02em;line-height:1.25}
+header p{margin:8px 0 0;color:var(--sub);max-width:34em}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 20px 80px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}}
+fieldset{border:0;margin:0 0 14px;padding:18px;background:var(--panel);border-radius:20px;border:1px solid var(--line)}
+legend{float:left;width:100%;padding:0;margin:0 0 10px;font-weight:700;font-size:15px}
+legend small{font-weight:400;color:var(--sub);margin-left:6px}
+fieldset > *:not(legend){clear:both}
+label.f{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input[type=text],input[type=number],textarea,select{
+  width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{resize:vertical;min-height:76px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.chip input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media (max-width:480px){.row3{grid-template-columns:1fr 1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.chip span{display:inline-block;padding:7px 14px;border-radius:999px;background:var(--chip);border:1.5px solid transparent;font-size:14px;cursor:pointer;user-select:none;transition:background .15s,color .15s}
+.chip input:checked+span{background:var(--chip-on);color:var(--chip-on-ink);font-weight:700}
+.dot{display:inline-block;width:.9em;height:.9em;border-radius:50%;margin-right:6px;vertical-align:-.1em;border:1.5px solid rgba(128,128,150,.55)}
+.chip input:disabled+span{opacity:.4;cursor:not-allowed}
+.hint{font-size:12px;color:var(--sub);margin:8px 0 0}
+.age{display:flex;align-items:center;gap:12px}
+.age input[type=range]{flex:1;accent-color:var(--accent)}
+.age output{min-width:5.5em;text-align:right;font-weight:700}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+button.ghost{background:var(--chip);color:var(--ink)}
+button:active{transform:translateY(1px)}
+.addbox{margin-top:10px}
+.addbox summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;width:max-content}
+.addrow{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.addrow input[type=text]{flex:1;min-width:140px;width:auto}
+.addrow input[type=color]{width:46px;height:40px;padding:2px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.addrow button{padding:8px 16px}
+.chip .x{position:relative;z-index:1;margin-left:8px;padding:0 4px;opacity:.55;font-weight:900;cursor:pointer}
+.chip .x:hover{opacity:1}
+.req{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--pink);color:#3b1020;font-size:11px;font-weight:700;font-style:normal;vertical-align:1px}
+.need{padding:10px 14px;border-radius:14px;margin:0 0 14px;font-size:13px;background:var(--panel);border:1.5px solid var(--pink)}
+.need.ok{border-color:var(--mint)}
+.out h2 button.locked{opacity:.45}
+button.locked{opacity:.55}
+.linkbtn{background:none;color:var(--accent);padding:0;font-size:inherit;text-decoration:underline;border-radius:0}
+dialog{width:min(520px,92vw);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:22px}
+dialog::backdrop{background:rgba(10,12,30,.55)}
+dialog h2{margin:0 0 6px;font-size:18px}
+dialog .hint{margin:0 0 4px}
+dialog .btns{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.adslot{margin:16px 0;text-align:center;font-size:11px;color:var(--sub);min-height:0}
+.adslot[hidden]{display:none}
+#adFoot{max-width:1080px;margin:0 auto;padding:0 20px}
+#iout img{display:block;max-width:100%;border-radius:14px;margin-top:12px}
+#iout a{display:inline-block;margin-top:8px;font-weight:700;color:var(--accent)}
+#iprompt{font-size:13px;line-height:1.6}
+.tabs{display:flex;gap:8px;margin:0 0 14px}
+.tab{flex:1;background:var(--chip);color:var(--ink)}
+.tab[aria-selected=true]{background:var(--chip-on);color:var(--chip-on-ink)}
+body[data-mode=user] .char-only{display:none}
+.side{position:sticky;top:16px}
+@media (max-width:860px){.side{position:static}}
+.out{background:var(--out);color:var(--out-ink);border-radius:20px;padding:18px;margin-bottom:14px}
+.out h2{margin:0 0 8px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.out h2 button{padding:6px 14px;font-size:13px;background:var(--mint);color:#12142a}
+.out pre{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:14px;line-height:1.8;min-height:3em}
+.out .empty{opacity:.55}
+.count{font-weight:400;opacity:.7;font-size:12px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--sub);font-size:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>トークプロフィールメーカー</h1>
+  <p>年齢・種族・性格をえらんでいくだけで、キャラクターと、あなた(ユーザー)自身のプロフィール文ができます。できたらコピーして貼りつけるだけ。</p>
+</header>
+
+<main class="wrap">
+  <form id="form" onsubmit="return false" autocomplete="off">
+
+    <div class="tabs" role="tablist" aria-label="プロフィールの種類">
+      <button type="button" class="tab" role="tab" data-p="char" aria-selected="true">キャラクター</button>
+      <button type="button" class="tab" role="tab" data-p="user" aria-selected="false">ユーザー(あなた)</button>
+    </div>
+
+    <fieldset>
+      <legend>基本</legend>
+      <label class="f" for="name">名前</label>
+      <input type="text" id="name" maxlength="40" placeholder="例:ミナト">
+      <div class="row">
+        <div>
+          <label class="f" for="gender">性別</label>
+          <select id="gender">
+            <option value="">未設定</option><option>男性</option><option>女性</option><option>中性</option><option>不明</option>
+          </select>
+        </div>
+        <div>
+          <label class="f" for="job">職業・立場</label>
+          <input type="text" id="job" maxlength="30" placeholder="例:高校の先輩">
+        </div>
+      </div>
+      <label class="f" for="age">年齢</label>
+      <select id="age"></select>
+      <input type="text" id="ageFree" maxlength="30" placeholder="例:見た目は20歳、実年齢は300歳" hidden style="margin-top:8px">
+      <div class="row3">
+        <div><label class="f" for="blood">血液型</label>
+          <select id="blood"><option value="">未設定</option><option>A</option><option>B</option><option>O</option><option>AB</option></select></div>
+        <div><label class="f" for="bmonth">誕生日</label>
+          <div class="row"><select id="bmonth" aria-label="誕生月"></select><select id="bday" aria-label="誕生日"></select></div></div>
+        <div><label class="f" for="mbti">MBTI</label>
+          <select id="mbti"></select></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>種族<small>ひとつえらぶ</small></legend>
+      <div class="chips" id="species"></div>
+      <input type="text" id="speciesFree" maxlength="20" placeholder="自由入力(例:雪女)" hidden style="margin-top:10px">
+    </fieldset>
+
+    <fieldset>
+      <legend>性格<small>いくつでも</small></legend>
+      <div class="chips" id="traits"></div>
+      <p class="hint" id="traitHint">0個えらんでいます</p>
+      <label class="f" for="traitFree">ほかに足したい性格</label>
+      <input type="text" id="traitFree" maxlength="40" placeholder="例:意外と寂しがり">
+    </fieldset>
+
+    <fieldset>
+      <legend>外見<small>気になるところだけでOK</small></legend>
+      <label class="f">髪の色<small style="margin-left:6px">3色まで。2色以上でメッシュやグラデーションも表せます</small></label>
+      <div class="chips" id="hairc"></div>
+      <label class="f">髪型</label>
+      <div class="chips" id="hairs"></div>
+      <label class="f">目の色<small style="margin-left:6px">2色までえらべます。2色でオッドアイになります</small></label>
+      <div class="chips" id="eyec"></div>
+      <label class="f">目の形</label>
+      <div class="chips" id="eyes"></div>
+      <label class="f">肌</label>
+      <div class="chips" id="skin"></div>
+      <label class="f">体型</label>
+      <div class="chips" id="body"></div>
+      <div class="row">
+        <div><label class="f" for="height">身長(cm)</label>
+          <input type="number" id="height" min="30" max="400" inputmode="numeric" placeholder="例:175"></div>
+        <div><label class="f" for="clothes">服装</label>
+          <input type="text" id="clothes" maxlength="40" placeholder="例:黒いパーカー"></div>
+      </div>
+      <label class="f">特徴<small style="color:var(--sub)">(いくつでも)</small></label>
+      <div class="chips" id="feat"></div>
+      <label class="f" for="look">外見の補足</label>
+      <textarea id="look" placeholder="例:いつも眠そうな目をしている。笑うと片えくぼができる。"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>話し方</legend>
+      <div class="chips" id="tone"></div>
+      <div class="row3">
+        <div><label class="f" for="first">一人称</label>
+          <select id="first"><option value="">未設定</option><option>僕</option><option>俺</option><option>私</option><option>あたし</option><option>わたし</option><option>うち</option><option>自分</option><option>我</option><option>名前呼び</option></select></div>
+        <div><label class="f" for="second">相手の呼び方</label>
+          <input type="text" id="second" maxlength="12" placeholder="例:君 / あなた"></div>
+        <div><label class="f" for="endings">口癖・語尾</label>
+          <input type="text" id="endings" maxlength="20" placeholder="例:〜だよ"></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="char-only">
+      <legend>あなた(ユーザー)との関係</legend>
+      <div class="chips" id="relation"></div>
+      <p class="hint">ひとつだけ。チャットではユーザーのことを {{user}} と書きます。</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>くわしく書く<small>空欄でもOK</small></legend>
+      <div class="row">
+        <div><label class="f" for="like">好きなもの</label><input type="text" id="like" maxlength="60" placeholder="例:甘いもの、夜の散歩"></div>
+        <div><label class="f" for="dislike">苦手なもの</label><input type="text" id="dislike" maxlength="60" placeholder="例:朝、うるさい場所"></div>
+      </div>
+      <label class="f" for="bg">背景・設定</label>
+      <textarea id="bg" placeholder="例:隣の部屋に引っ越してきた。実は人間のふりをしている。"></textarea>
+      <div class="char-only"><label class="f" for="greet">最初のセリフ</label>
+      <textarea id="greet" placeholder="例:*まさか見られるとは思わなかった* ……こんばんは。"></textarea>
+      <p class="hint">**で囲むと、心の声や動作として書けます(例:*小声で*)。</p></div>
+    </fieldset>
+
+    <fieldset id="imgSet">
+      <legend>画像をつくる<small>AIで立ち絵・アイコンを生成</small></legend>
+      <label class="f">スタイル</label>
+      <div class="chips" id="istyle"></div>
+      <label class="f">構図</label>
+      <div class="chips" id="ishot"></div>
+      <label class="f">表情</label>
+      <div class="chips" id="iexpr"></div>
+      <label class="f">背景</label>
+      <div class="chips" id="ibg"></div>
+      <label class="f" for="iprompt">プロンプト(英語。自由に書き換えられます)</label>
+      <textarea id="iprompt" rows="6"></textarea>
+      <div class="toolbar" style="margin:10px 0 0">
+        <button type="button" class="ghost" id="ipAuto">自動作成に戻す</button>
+        <button type="button" class="ghost" id="ipCopy">プロンプトをコピー</button>
+      </div>
+      <div id="tsImg" style="margin-top:12px"></div>
+      <button type="button" id="igen" style="width:100%;margin-top:10px">画像を作る</button>
+      <p class="hint" id="istatus" role="status"></p>
+      <div id="iout"></div>
+      <p class="hint">生成にはCloudflareの無料枠を使うため、1日の回数に限りがあります。プロンプトはCloudflareに送られます。</p>
+    </fieldset>
+
+    <div class="adslot" id="adMain" hidden><div>広告</div><div class="adbox"></div></div>
+  </form>
+
+  <aside class="side">
+    <div class="toolbar">
+      <button type="button" id="reset" class="ghost">リセット</button>
+    </div>
+
+    <div class="need" id="need" role="status"></div>
+
+    <section class="out" aria-live="polite">
+      <h2><span>プロフィール <span class="count" id="cnt1"></span></span><button type="button" data-copy="outProfile">コピー</button></h2>
+      <pre id="outProfile"></pre>
+    </section>
+
+    <section class="out char-only">
+      <h2><span>最初のセリフ <span class="count" id="cnt2"></span></span><button type="button" data-copy="outGreet">コピー</button></h2>
+      <pre id="outGreet"></pre>
+    </section>
+
+    <button type="button" id="copyAll" style="width:100%">ぜんぶコピー</button>
+  </aside>
+</main>
+
+<div class="adslot" id="adFoot" hidden><div>広告</div><div class="adbox"></div></div>
+<footer>プロフィールの入力内容はこの端末のブラウザにだけ保存されます。<span id="adNote"></span> / <button type="button" class="linkbtn" id="openReq">カテゴリーの追加をリクエスト</button></footer>
+
+<dialog id="reqDlg" aria-labelledby="reqTitle">
+  <form id="reqForm" autocomplete="off">
+    <h2 id="reqTitle">カテゴリー追加リクエスト</h2>
+    <p class="hint">「こういう項目がほしい」を送ってください。</p>
+    <label class="f" for="reqCat">ほしいカテゴリー名 <em class="req">必須</em></label>
+    <input type="text" id="reqCat" maxlength="40" required placeholder="例:趣味、好きな食べ物、口調の細かい設定">
+    <label class="f" for="reqOpts">入れてほしい選択肢の例</label>
+    <textarea id="reqOpts" maxlength="400" placeholder="例:読書、ゲーム、料理、スポーツ"></textarea>
+    <label class="f" for="reqNote">使いたい場面・補足</label>
+    <textarea id="reqNote" maxlength="400"></textarea>
+    <div id="tsReq" style="margin-top:12px"></div>
+    <div class="hp" aria-hidden="true"><label>website<input type="text" id="reqHp" tabindex="-1" autocomplete="off"></label></div>
+    <div class="btns">
+      <button type="button" class="ghost" id="reqClose">閉じる</button>
+      <button type="submit" id="reqSend">送信</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  /* ===== 設定(ここだけ書き換えればOK) ===== */
+  var CONFIG={
+    API_BASE:"",            // 例: "https://profile-api.あなた.workers.dev"
+    TURNSTILE_SITEKEY:"",   // Cloudflare Turnstile の「サイトキー」(ロボット認証)
+    ADSENSE_CLIENT:"",      // 例: "ca-pub-1234567890123456"
+    ADSENSE_SLOT_MAIN:"",   // 広告ユニットのスロットID(フォーム下)
+    ADSENSE_SLOT_FOOT:""    // 広告ユニットのスロットID(ページ下)
+  };
+  var API_BASE=CONFIG.API_BASE;
+  var SPECIES=["人間","獣人","猫","犬","狐","吸血鬼","エルフ","悪魔","天使","幽霊","ロボット","AI","ドラゴン","神様","妖怪","その他"];
+  var TRAITS=["優しい","クール","ツンデレ","甘えん坊","世話焼き","ドS","ドM","お調子者","真面目","天然","毒舌","寡黙","明るい","ミステリアス","独占欲が強い","嫉妬深い","不器用","努力家","自信家","臆病","マイペース","頼れる","寂しがり","ヤンデレ"];
+  var TONES=["タメ口","敬語","丁寧","ぶっきらぼう","方言","お嬢様口調","古風","中二病","のんびり","元気"];
+  var RELATIONS=["幼なじみ","先輩","後輩","同級生","同僚","上司","恋人","ライバル","家族","師匠","ご主人様・執事","隣人","初対面"];
+  var HAIRC=["黒","茶","金","黄色","銀・白","グレー","赤","オレンジ","ピンク","紫","青","水色","緑"];
+  var HAIRC_HEX={"黒":"#1a1a1f","茶":"#7a4a2b","金":"#f2d36b","黄色":"#f7e04b","銀・白":"#e8e8f0","グレー":"#9a9aa5","赤":"#d8343f","オレンジ":"#f08a3c","ピンク":"#ff9fc0","紫":"#8a5fd0","青":"#3f6fe0","水色":"#7fd4f0","緑":"#4fb06a"};
+  var HAIRS=["ショート","ボブ","ミディアム","ロング","ウルフ","くせ毛","ストレート","ポニーテール","ツインテール","三つ編み","お団子","坊主","マッシュ","センター分け"];
+  var EYEC=["黒","茶","青","緑","赤","金","黄色","紫","ピンク","灰"];
+  var EYEC_HEX={"黒":"#1a1a1f","茶":"#7a4a2b","青":"#3f6fe0","緑":"#4fb06a","赤":"#d8343f","金":"#e8b93a","黄色":"#f2e04a","紫":"#8a5fd0","ピンク":"#ff9fc0","灰":"#9a9aa5"};
+  var EYES=["タレ目","つり目","丸い目","切れ長","ジト目","眠そうな目","大きな目"];
+  var SKIN=["色白","普通","健康的","日焼け","褐色","青白い"];
+  var BODY=["細身","華奢","普通","スタイル良い","筋肉質","がっしり","ぽっちゃり","小柄","大柄"];
+  var FEAT=["特になし","眼鏡","ほくろ","泣きぼくろ","そばかす","八重歯","牙","ピアス","傷跡","タトゥー","隈","角","獣耳","しっぽ","羽","尖った耳","ヘッドホン","マフラー"];
+  var KEY="tpm.v3";
+  var RADIOS=["species","tone","relation","hairs","eyes","skin","body","istyle","ishot","iexpr","ibg"];
+  var LIMITS={hairc:3,eyec:2};
+  var $=function(id){return document.getElementById(id)};
+
+  var CUSTOM={};
+  try{CUSTOM=JSON.parse(localStorage.getItem("tpm.custom")||"{}")}catch(e){}
+  function saveCustom(){try{localStorage.setItem("tpm.custom",JSON.stringify(CUSTOM))}catch(e){}}
+  function makeChip(box,name,type,v,color,removable){
+    var l=document.createElement("label");l.className="chip";
+    var i=document.createElement("input");i.type=type;i.name=name;i.value=v;
+    var sp=document.createElement("span");
+    if(color){var d=document.createElement("i");d.className="dot";d.style.background=color;sp.appendChild(d)}
+    sp.appendChild(document.createTextNode(v));
+    if(removable){
+      var x=document.createElement("b");x.className="x";x.textContent="×";x.title="削除";
+      x.addEventListener("click",function(e){
+        e.preventDefault();e.stopPropagation();l.remove();
+        CUSTOM[name]=(CUSTOM[name]||[]).filter(function(c){return c.v!==v});saveCustom();gen();
+      });
+      sp.appendChild(x);
+    }
+    l.appendChild(i);l.appendChild(sp);box.appendChild(l);return i;
+  }
+  function addRow(box,name,type,isColor){
+    var det=document.createElement("details");det.className="addbox";
+    var sm=document.createElement("summary");sm.textContent="+ 自分で追加";det.appendChild(sm);
+    var row=document.createElement("div");row.className="addrow";
+    var inp=document.createElement("input");inp.type="text";inp.maxLength=16;
+    inp.placeholder=isColor?"色の名前(例:桜色)":"追加したい項目";inp.setAttribute("aria-label","追加する項目");
+    row.appendChild(inp);
+    var col=null;
+    if(isColor){col=document.createElement("input");col.type="color";col.value="#ff9fc0";col.setAttribute("aria-label","色をえらぶ");row.appendChild(col)}
+    var btn=document.createElement("button");btn.type="button";btn.className="ghost";btn.textContent="追加";row.appendChild(btn);
+    function add(){
+      var v=inp.value.trim();if(!v)return;
+      var dup=Array.prototype.some.call(box.querySelectorAll("input"),function(e){return e.value===v});
+      if(dup){toast("すでにあります");return}
+      var c=col?col.value:null;
+      var i=makeChip(box,name,type,v,c,true);
+      (CUSTOM[name]=CUSTOM[name]||[]).push({v:v,color:c});saveCustom();
+      var lim=LIMITS[name];
+      if(type==="radio"||!lim||document.querySelectorAll('input[name="'+name+'"]:checked').length<lim) i.checked=true;
+      inp.value="";gen();
+    }
+    btn.addEventListener("click",add);
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();add()}});
+    det.appendChild(row);
+    box.parentNode.insertBefore(det,box.nextSibling);
+  }
+  function build(id,list,name,type,colors){
+    var box=$(id);
+    list.forEach(function(v){makeChip(box,name,type,v,colors&&colors[v],false)});
+    (CUSTOM[name]||[]).forEach(function(c){makeChip(box,name,type,c.v,c.color,true)});
+    addRow(box,name,type,!!colors);
+  }
+  function fillSelect(id,first,items){
+    var el=$(id);
+    el.innerHTML="";
+    var o=document.createElement("option");o.value="";o.textContent=first;el.appendChild(o);
+    items.forEach(function(it){var o=document.createElement("option");o.value=it[0];o.textContent=it[1];el.appendChild(o)});
+  }
+  (function(){
+    var ages=[];for(var i=0;i<=99;i++)ages.push([String(i),i+"歳"]);
+    ages.push(["100","100歳以上"]);ages.push(["free","年齢不詳・自由入力"]);
+    fillSelect("age","未設定",ages);
+    var m=[];for(var i=1;i<=12;i++)m.push([String(i),i+"月"]);fillSelect("bmonth","月",m);
+    var d=[];for(var i=1;i<=31;i++)d.push([String(i),i+"日"]);fillSelect("bday","日",d);
+    var t=["INTJ","INTP","ENTJ","ENTP","INFJ","INFP","ENFJ","ENFP","ISTJ","ISFJ","ESTJ","ESFJ","ISTP","ISFP","ESTP","ESFP"].map(function(x){return[x,x]});
+    fillSelect("mbti","未設定",t);
+  })();
+  build("species",SPECIES,"species","radio");
+  build("traits",TRAITS,"traits","checkbox");
+  build("tone",TONES,"tone","radio");
+  build("relation",RELATIONS,"relation","radio");
+  build("hairc",HAIRC,"hairc","checkbox",HAIRC_HEX);
+  build("hairs",HAIRS,"hairs","radio");
+  build("eyec",EYEC,"eyec","checkbox",EYEC_HEX);
+  build("eyes",EYES,"eyes","radio");
+  build("skin",SKIN,"skin","radio");
+  build("body",BODY,"body","radio");
+  build("feat",FEAT,"feat","checkbox");
+  var ISTYLE=["標準","デフォルメ","水彩","厚塗り","漫画","ドット絵","3D","フラット","実写風"];
+  var ISHOT=["バストアップ","全身","顔アップ"];
+  var IEXPR=["おまかせ","笑顔","無表情","照れ","怒り","泣き顔","クール","眠そう"];
+  var IBG=["白背景","グラデーション","教室","街","部屋","自然","ファンタジー","夜空"];
+  build("istyle",ISTYLE,"istyle","radio");
+  build("ishot",ISHOT,"ishot","radio");
+  build("iexpr",IEXPR,"iexpr","radio");
+  build("ibg",IBG,"ibg","radio");
+  var EN={
+    style:{"標準":"anime style illustration, clean lineart, vibrant colors","デフォルメ":"chibi style, super deformed, cute 2-head-tall proportions, simple shading","水彩":"watercolor illustration, soft washes, paper texture","厚塗り":"digital painting, painterly brush strokes, detailed lighting","漫画":"black and white manga style, screentone, ink lineart","ドット絵":"pixel art, 16-bit sprite","3D":"3D render, stylized cute character, soft studio lighting","フラット":"flat vector illustration, minimal shapes, limited color palette","実写風":"photorealistic portrait, cinematic lighting"},
+    shot:{"バストアップ":"upper body portrait","全身":"full body, standing pose","顔アップ":"close-up face portrait"},
+    gender:{"男性":"1boy","女性":"1girl","中性":"androgynous character","不明":"1character"},
+    species:{"人間":"","獣人":"beastfolk, animal ears and tail","猫":"cat ears and cat tail","犬":"dog ears and dog tail","狐":"fox ears and fluffy fox tail, kitsune","吸血鬼":"vampire, fangs, pale","エルフ":"elf, long pointed ears","悪魔":"demon, small horns, demon tail","天使":"angel, halo, white wings","幽霊":"ghost, translucent, floating","ロボット":"robot, mechanical joints","AI":"android, futuristic","ドラゴン":"dragon humanoid, horns, scales","神様":"deity, divine aura, glowing","妖怪":"yokai, japanese folklore spirit"},
+    hairc:{"黒":"black","茶":"brown","金":"golden blonde","黄色":"yellow","銀・白":"silver white","グレー":"gray","赤":"red","オレンジ":"orange","ピンク":"pink","紫":"purple","青":"blue","水色":"light blue","緑":"green"},
+    hairs:{"ショート":"short hair","ボブ":"bob cut","ミディアム":"medium length hair","ロング":"long hair","ウルフ":"wolf cut","くせ毛":"messy wavy hair","ストレート":"straight hair","ポニーテール":"ponytail","ツインテール":"twintails","三つ編み":"braided hair","お団子":"hair bun","坊主":"buzz cut","マッシュ":"mushroom cut","センター分け":"center-parted hair"},
+    eyec:{"黒":"black","茶":"brown","青":"blue","緑":"green","赤":"red","金":"golden","黄色":"yellow","紫":"purple","ピンク":"pink","灰":"gray"},
+    eyes:{"タレ目":"droopy gentle eyes","つり目":"sharp upturned eyes","丸い目":"round eyes","切れ長":"narrow elegant eyes","ジト目":"half-lidded eyes","眠そうな目":"sleepy eyes","大きな目":"big eyes"},
+    skin:{"色白":"fair skin","普通":"","健康的":"healthy complexion","日焼け":"tanned skin","褐色":"dark brown skin","青白い":"pale bluish skin"},
+    body:{"細身":"slim build","華奢":"slender delicate build","普通":"","スタイル良い":"well-proportioned figure","筋肉質":"muscular build","がっしり":"sturdy broad build","ぽっちゃり":"plump build","小柄":"petite","大柄":"tall large build"},
+    feat:{"特になし":"","眼鏡":"glasses","ほくろ":"mole","泣きぼくろ":"beauty mark under eye","そばかす":"freckles","八重歯":"snaggletooth","牙":"fangs","ピアス":"piercings","傷跡":"scar","タトゥー":"tattoo","隈":"dark circles under eyes","角":"horns","獣耳":"animal ears","しっぽ":"tail","羽":"wings","尖った耳":"pointed ears","ヘッドホン":"headphones","マフラー":"scarf"},
+    expr:{"おまかせ":"","笑顔":"smiling","無表情":"expressionless","照れ":"blushing, shy","怒り":"angry","泣き顔":"teary eyes, crying","クール":"cool confident expression","眠そう":"sleepy expression"},
+    bg:{"白背景":"simple white background","グラデーション":"simple gradient background","教室":"classroom background","街":"city street at dusk","部屋":"cozy room interior","自然":"nature background, trees and sky","ファンタジー":"fantasy landscape","夜空":"night sky with stars"}
+  };
+  var BAD=/nsfw|nude|naked|nudity|porn|explicit|hentai|erotic|lewd|topless|fetish|loli|shota|ヌード|裸|エロ|全裸|性的|ロリ|ショタ|乳首|局部/i;
+
+  function val(name){var e=document.querySelector('input[name="'+name+'"]:checked');return e?e.value:""}
+  function vals(name){return Array.prototype.map.call(document.querySelectorAll('input[name="'+name+'"]:checked'),function(e){return e.value})}
+  function line(label,v){return v?"【"+label+"】"+v:""}
+
+  function ageText(){
+    var v=$("age").value;
+    if(v==="") return "";
+    if(v==="free") return $("ageFree").value.trim();
+    return v==="100"?"100歳以上":v+"歳";
+  }
+  function gen(){
+    var sp=val("species"); if(sp==="その他") sp=$("speciesFree").value.trim()||"その他";
+    var tr=vals("traits"); var tf=$("traitFree").value.trim(); if(tf) tr.push(tf);
+    var g=$("gender").value;
+    var name=$("name").value.trim();
+    var rel=val("relation");
+    var voice=[];
+    if(val("tone")) voice.push(val("tone"));
+    if($("first").value) voice.push("一人称は「"+$("first").value+"」");
+    if($("second").value.trim()) voice.push("相手のことは「"+$("second").value.trim()+"」と呼ぶ");
+    if($("endings").value.trim()) voice.push("口癖・語尾は「"+$("endings").value.trim()+"」");
+    var hc=vals("hairc").join("と"),hs=val("hairs"),ecs=vals("eyec"),es=val("eyes"),sk=val("skin"),bd=val("body");
+    var ap=[];
+    if(hc||hs) ap.push("髪は"+hc+(hc&&hs?"の":"")+hs);
+    var ev=ecs.join("と")+(ecs.length>1?"のオッドアイ":"");
+    if(es) ev+=(ev?(ecs.length>1?"で":"の"):"")+es;
+    if(ev) ap.push("目は"+ev);
+    if(sk) ap.push("肌は"+sk);
+    if(bd) ap.push("体型は"+bd);
+    var ht=$("height").value.trim(); if(ht) ap.push("身長は"+ht+"cm");
+    var ft=vals("feat").filter(function(x){return x!=="特になし"}); if(ft.length) ap.push("特徴は"+ft.join("、"));
+    if($("clothes").value.trim()) ap.push("服装は"+$("clothes").value.trim());
+    if($("look").value.trim()) ap.push($("look").value.trim());
+    var look=ap.join("。");
+    var parts=[
+      line("名前",name),
+      line("年齢",ageText()),
+      line("性別",g),
+      line("血液型",$("blood").value?$("blood").value+"型":""),
+      line("誕生日",$("bmonth").value&&$("bday").value?$("bmonth").value+"月"+$("bday").value+"日":""),
+      line("MBTI",$("mbti").value),
+      line("種族",sp),
+      line("職業・立場",$("job").value.trim()),
+      line("性格",tr.join("、")),
+      line("話し方",voice.join("。")),
+      line("{{user}}との関係",rel),
+      line("外見",look),
+      line("好きなもの",$("like").value.trim()),
+      line("苦手なもの",$("dislike").value.trim()),
+      line("背景・設定",$("bg").value.trim())
+    ].filter(Boolean);
+    var p=parts.join("\n");
+    var gr=$("greet").value.trim();
+    show("outProfile","cnt1",p,"左のフォームを入力すると、ここにプロフィールが出ます。");
+    show("outGreet","cnt2",gr,"最初のセリフを入力するとここに出ます。");
+    $("traitHint").textContent=vals("traits").length+"個えらんでいます";
+    Object.keys(LIMITS).forEach(function(n){
+      var full=document.querySelectorAll('input[name="'+n+'"]:checked').length>=LIMITS[n];
+      Array.prototype.forEach.call(document.querySelectorAll('input[name="'+n+'"]'),function(e){e.disabled=full&&!e.checked});
+    });
+    $("speciesFree").hidden=val("species")!=="その他";
+    $("ageFree").hidden=$("age").value!=="free";
+    if(!val("istyle"))setRadio("istyle","標準");
+    if(!val("ishot"))setRadio("ishot","バストアップ");
+    if(!val("iexpr"))setRadio("iexpr","おまかせ");
+    if(!val("ibg"))setRadio("ibg","白背景");
+    if(!promptEdited)$("iprompt").value=buildPrompt();
+    var miss=missing(),need=$("need");
+    need.className="need"+(miss.length?"":" ok");
+    need.textContent=miss.length?"あと"+miss.length+"項目:"+miss.join("、"):"必須項目はすべて入力済みです ✓";
+    document.querySelectorAll("[data-copy],#copyAll").forEach(function(b){b.classList.toggle("locked",miss.length>0)});
+    save();
+  }
+  function show(pid,cid,text,empty){
+    var el=$(pid);
+    if(text){el.textContent=text;el.classList.remove("empty");$(cid).textContent=text.length+"文字"}
+    else{el.textContent=empty;el.classList.add("empty");$(cid).textContent=""}
+  }
+
+  function legendOf(id){return $(id).closest("fieldset").querySelector("legend")}
+  var REQ=[
+    {n:"性別",ok:function(){return !!$("gender").value},mark:function(){return document.querySelector('label[for="gender"]')}},
+    {n:"年齢",ok:function(){var v=$("age").value;return v!==""&&(v!=="free"||$("ageFree").value.trim()!=="")},mark:function(){return document.querySelector('label[for="age"]')}},
+    {n:"種族",ok:function(){var v=val("species");return v!==""&&(v!=="その他"||$("speciesFree").value.trim()!=="")},mark:function(){return legendOf("species")}},
+    {n:"性格",ok:function(){return vals("traits").length>0||$("traitFree").value.trim()!==""},mark:function(){return legendOf("traits")}},
+    {n:"話し方",ok:function(){return !!val("tone")},mark:function(){return legendOf("tone")}},
+    {n:"一人称",ok:function(){return !!$("first").value},mark:function(){return document.querySelector('label[for="first"]')}},
+    {n:"{{user}}との関係",charOnly:true,ok:function(){return !!val("relation")},mark:function(){return legendOf("relation")}},
+    {n:"髪の色",ok:function(){return vals("hairc").length>0},mark:function(){return $("hairc").previousElementSibling}},
+    {n:"髪型",ok:function(){return !!val("hairs")},mark:function(){return $("hairs").previousElementSibling}},
+    {n:"目の色",ok:function(){return vals("eyec").length>0},mark:function(){return $("eyec").previousElementSibling}},
+    {n:"目の形",ok:function(){return !!val("eyes")},mark:function(){return $("eyes").previousElementSibling}},
+    {n:"肌",ok:function(){return !!val("skin")},mark:function(){return $("skin").previousElementSibling}},
+    {n:"体型",ok:function(){return !!val("body")},mark:function(){return $("body").previousElementSibling}},
+    {n:"特徴",ok:function(){return vals("feat").length>0},mark:function(){return $("feat").previousElementSibling}}
+  ];
+  function missing(){
+    return REQ.filter(function(r){return !(r.charOnly&&cur!=="char")&&!r.ok()}).map(function(r){return r.n});
+  }
+  function guard(){
+    var m=missing();
+    if(m.length){toast("あと"+m.length+"項目えらんでください");return false}
+    return true;
+  }
+  function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("show")},1600)}
+  function copy(text){
+    if(!text){toast("コピーする内容がありません");return}
+    var done=function(){toast("コピーしました")};
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,fallback)}else fallback();
+    function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("コピーできませんでした")}ta.remove()}
+  }
+  document.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click",function(){if(!guard())return;var el=$(b.dataset.copy);copy(el.classList.contains("empty")?"":el.textContent)});
+  });
+  $("copyAll").addEventListener("click",function(){
+    if(!guard())return;
+    var a=$("outProfile"),b=$("outGreet");
+    var t=[a.classList.contains("empty")?"":a.textContent,b.classList.contains("empty")?"":"【最初のセリフ】\n"+b.textContent].filter(Boolean).join("\n\n");
+    copy(t);
+  });
+
+  /* 保存・復元(キャラ/ユーザーの2つ) */
+  var ids=["height","clothes","name","gender","job","age","blood","bmonth","bday","mbti","ageFree","speciesFree","traitFree","first","second","endings","look","like","dislike","bg","greet"];
+  var PROFILES={char:null,user:null},cur="char";
+  function snapshot(){
+    var d={f:{},r:{},t:vals("traits"),ft:vals("feat"),c:{hairc:vals("hairc"),eyec:vals("eyec")}};
+    RADIOS.forEach(function(n){d.r[n]=val(n)});
+    ids.forEach(function(i){var e=$(i);d.f[i]=e.type==="checkbox"?e.checked:e.value});
+    return d;
+  }
+  function apply(d){
+    try{
+      ids.forEach(function(i){var e=$(i);if(d.f[i]===undefined)return;if(e.type==="checkbox")e.checked=d.f[i];else e.value=d.f[i]});
+      RADIOS.forEach(function(n){setRadio(n,d.r[n])});
+      ["hairc","eyec"].forEach(function(n){setChecks(n,d.c?d.c[n]:(d.r[n]?[d.r[n]]:[]))});
+      setChecks("traits",d.t);setChecks("feat",d.ft);
+    }catch(e){}
+  }
+  function blank(){
+    $("form").reset();
+    document.querySelectorAll("#form input[type=radio],#form input[type=checkbox]").forEach(function(e){e.checked=false});
+  }
+  function save(){
+    try{PROFILES[cur]=snapshot();localStorage.setItem(KEY,JSON.stringify({cur:cur,p:PROFILES}))}catch(e){}
+  }
+  function load(){
+    try{
+      var raw=localStorage.getItem(KEY),o=null;
+      if(raw)o=JSON.parse(raw);
+      else{var old=localStorage.getItem("tpm.v2");if(old)o={cur:"char",p:{char:JSON.parse(old),user:null}}}
+      if(!o)return;
+      PROFILES=o.p||PROFILES;cur=o.cur==="user"?"user":"char";
+      if(PROFILES[cur])apply(PROFILES[cur]);
+    }catch(e){}
+  }
+  function setMode(){
+    document.body.dataset.mode=cur;
+    document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.p===cur?"true":"false")});
+  }
+  function switchTo(p){
+    if(p===cur)return;
+    PROFILES[cur]=snapshot();cur=p;blank();
+    if(PROFILES[p])apply(PROFILES[p]);
+    setMode();gen();
+  }
+  document.querySelectorAll(".tab").forEach(function(b){b.addEventListener("click",function(){switchTo(b.dataset.p)})});
+  function setChecks(n,arr){document.querySelectorAll('input[name="'+n+'"]').forEach(function(e){e.checked=(arr||[]).indexOf(e.value)>-1})}
+  function setRadio(n,v){document.querySelectorAll('input[name="'+n+'"]').forEach(function(e){e.checked=(e.value===v)})}
+
+  $("reset").addEventListener("click",function(){
+    if(!confirm("いま表示中のプロフィールの入力をすべて消しますか?"))return;
+    blank(); gen();
+  });
+  REQ.forEach(function(r){var m=r.mark();if(!m)return;var e=document.createElement("em");e.className="req";e.textContent="必須";m.appendChild(e)});
+
+  /* ===== プロンプト ===== */
+  var promptEdited=false;
+  function enOf(map,k){return map[k]!==undefined?map[k]:k}
+  function buildPrompt(){
+    var p=[];
+    p.push(enOf(EN.style,val("istyle")||"標準"));
+    p.push(enOf(EN.shot,val("ishot")||"バストアップ"));
+    var g=$("gender").value;p.push(g?enOf(EN.gender,g):"1character");
+    var a=$("age").value;if(a&&a!=="free")p.push(a==="100"?"elderly":a+" years old");
+    var sp=val("species");if(sp==="その他")sp=$("speciesFree").value.trim();
+    if(sp)p.push(enOf(EN.species,sp));
+    var hc=vals("hairc").map(function(x){return enOf(EN.hairc,x)});
+    if(hc.length)p.push(hc.join(" and ")+(hc.length>1?" multicolored":"")+" hair");
+    if(val("hairs"))p.push(enOf(EN.hairs,val("hairs")));
+    var ec=vals("eyec").map(function(x){return enOf(EN.eyec,x)});
+    if(ec.length)p.push((ec.length>1?"heterochromia, ":"")+ec.join(" and ")+" eyes");
+    if(val("eyes"))p.push(enOf(EN.eyes,val("eyes")));
+    if(val("skin"))p.push(enOf(EN.skin,val("skin")));
+    if(val("body"))p.push(enOf(EN.body,val("body")));
+    vals("feat").forEach(function(f){p.push(enOf(EN.feat,f))});
+    var cl=$("clothes").value.trim();if(cl)p.push("wearing "+cl);
+    if(val("iexpr"))p.push(enOf(EN.expr,val("iexpr")));
+    if(val("ibg"))p.push(enOf(EN.bg,val("ibg")));
+    p.push("best quality, highly detailed");
+    return p.filter(Boolean).join(", ");
+  }
+  $("iprompt").addEventListener("input",function(){promptEdited=true});
+  $("ipAuto").addEventListener("click",function(){promptEdited=false;gen()});
+  $("ipCopy").addEventListener("click",function(){copy($("iprompt").value.trim())});
+
+  /* ===== ロボット認証(Cloudflare Turnstile) ===== */
+  var tw={},tokens={},tsReady=false;
+  function renderTs(k,sel){
+    if(!CONFIG.TURNSTILE_SITEKEY||!tsReady||tw[k]!==undefined)return;
+    tw[k]=window.turnstile.render(sel,{sitekey:CONFIG.TURNSTILE_SITEKEY,
+      callback:function(t){tokens[k]=t},"expired-callback":function(){tokens[k]=""},"error-callback":function(){tokens[k]=""}});
+  }
+  function resetTs(k){tokens[k]="";if(window.turnstile&&tw[k]!==undefined)window.turnstile.reset(tw[k])}
+  if(CONFIG.TURNSTILE_SITEKEY){
+    var sc=document.createElement("script");
+    sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";sc.async=true;sc.defer=true;
+    sc.onload=function(){tsReady=true;renderTs("img","#tsImg")};
+    document.head.appendChild(sc);
+  }
+
+  /* ===== 画像生成 ===== */
+  var lastGen=0;
+  function api(path,body){
+    return fetch(API_BASE.replace(/\/$/,"")+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+      .then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{status:r.status,j:j}})});
+  }
+  $("igen").addEventListener("click",function(){
+    var prompt=$("iprompt").value.trim();
+    if(!prompt)return;
+    if(!API_BASE){toast("画像生成の送信先がまだ設定されていません");return}
+    if(BAD.test(prompt)){toast("使えない言葉が含まれています");return}
+    if(CONFIG.TURNSTILE_SITEKEY&&!tokens.img){toast("ロボットでないことを確認してください");return}
+    if(Date.now()-lastGen<8000){toast("少し待ってからもう一度押してください");return}
+    lastGen=Date.now();
+    var btn=$("igen"),st=$("istatus");
+    btn.disabled=true;st.textContent="生成中です。10〜30秒ほどかかります…";
+    api("/image",{prompt:prompt,token:tokens.img||""}).then(function(x){
+      if(x.status===200&&x.j.ok&&x.j.image){
+        var src="data:"+(x.j.mime||"image/jpeg")+";base64,"+x.j.image;
+        var out=$("iout");out.innerHTML="";
+        var img=document.createElement("img");img.src=src;img.alt="生成された画像";out.appendChild(img);
+        var a=document.createElement("a");a.href=src;a.download="profile-image.jpg";a.textContent="画像を保存";out.appendChild(a);
+        st.textContent="できました。";
+      }else if(x.status===429){st.textContent="今日の無料枠を使い切りました。明日またためしてください。"}
+      else if(x.status===403){st.textContent="ロボット認証に失敗しました。もう一度ためしてください。"}
+      else if(x.status===400&&x.j.error==="blocked"){st.textContent="使えない言葉が含まれています。"}
+      else{st.textContent="生成できませんでした。時間をおいてもう一度ためしてください。"}
+    }).catch(function(){st.textContent="生成できませんでした。通信を確認してください。"})
+    .then(function(){btn.disabled=false;resetTs("img")});
+  });
+
+  /* ===== カテゴリー追加リクエスト ===== */
+  var dlg=$("reqDlg");
+  $("openReq").addEventListener("click",function(){dlg.showModal();renderTs("req","#tsReq")});
+  $("reqClose").addEventListener("click",function(){dlg.close()});
+  $("reqForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    if($("reqHp").value){dlg.close();return}
+    if(!API_BASE){toast("送信先がまだ設定されていません");return}
+    if(CONFIG.TURNSTILE_SITEKEY&&!tokens.req){toast("ロボットでないことを確認してください");return}
+    var last=0;try{last=+localStorage.getItem("tpm.lastReq")||0}catch(x){}
+    if(Date.now()-last<30000){toast("少し時間をおいてから送ってください");return}
+    var btn=$("reqSend");btn.disabled=true;
+    api("/request",{category:$("reqCat").value.trim(),options:$("reqOpts").value.trim(),note:$("reqNote").value.trim(),token:tokens.req||""})
+      .then(function(x){
+        if(x.status!==200||!x.j.ok)throw new Error("bad");
+        try{localStorage.setItem("tpm.lastReq",String(Date.now()))}catch(z){}
+        $("reqForm").reset();dlg.close();toast("送信しました。ありがとうございます");
+      })
+      .catch(function(){toast("送信できませんでした")})
+      .then(function(){btn.disabled=false;resetTs("req")});
+  });
+
+  /* ===== 広告(AdSense) ===== */
+  if(CONFIG.ADSENSE_CLIENT){
+    var as=document.createElement("script");
+    as.src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client="+encodeURIComponent(CONFIG.ADSENSE_CLIENT);
+    as.async=true;as.crossOrigin="anonymous";document.head.appendChild(as);
+    [["adMain",CONFIG.ADSENSE_SLOT_MAIN],["adFoot",CONFIG.ADSENSE_SLOT_FOOT]].forEach(function(x){
+      if(!x[1])return;
+      var box=$(x[0]);box.hidden=false;
+      var ins=document.createElement("ins");ins.className="adsbygoogle";ins.style.display="block";
+      ins.setAttribute("data-ad-client",CONFIG.ADSENSE_CLIENT);ins.setAttribute("data-ad-slot",x[1]);
+      ins.setAttribute("data-ad-format","auto");ins.setAttribute("data-full-width-responsive","true");
+      box.querySelector(".adbox").appendChild(ins);
+      try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(err){}
+    });
+    $("adNote").textContent=" 広告配信のためCookieが使われることがあります。";
+  }
+
+  document.getElementById("form").addEventListener("input",gen);
+  document.getElementById("form").addEventListener("change",gen);
+  load();setMode();gen();
+})();
+</script>
+</body>
+</html>
