@@ -21,7 +21,7 @@
     "ADMIN_TOKEN": "rakyua",
     "ALLOWED_COUNTRIES": "JP",
     "BLOCK_ORG_REGEX": "M247|DataCamp|Leaseweb|OVH|Hetzner|DigitalOcean|Linode|Vultr|Choopa|Mullvad|Proton|Tefincom|Surfshark|Zenlayer|Quadranet|Contabo|Amazon|Microsoft|Oracle|Alibaba|Tencent",
-    "DAILY_LIMIT": "30",
+    "DAILY_LIMIT": "0",
     "FOREIGN_URL": "https://syosai.nekobox.jp/gaikoku",
     "IP_HOURLY_LIMIT": "10",
     "SESSION_HOURS": "12",
