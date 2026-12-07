@@ -15,7 +15,6 @@
   "ai": { "binding": "AI" },
 
   // 数字は文字で書く
-  {
   // ...
   "vars": {
     "ADMIN_TOKEN": "rakyua",
