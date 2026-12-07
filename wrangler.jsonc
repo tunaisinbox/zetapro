@@ -17,7 +17,7 @@
   // 数字は文字で書く
   "vars": {
     // --- ロボット認証(最初の画面)。サイトキーは Turnstile の画面にあるもの(公開してよい値) ---
-    "TURNSTILE_SITEKEY": "",
+    "TURNSTILE_SITEKEY": "0x4AAAAAAGjOc0Xnjd3cCIvf",
     "SESSION_HOURS": "12",
 
     // --- 地域の制限 ---
