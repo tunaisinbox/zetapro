@@ -29,7 +29,7 @@
   },
 
   // ▼ README の「KV をつなぐ」を終えたら、この行頭の「//」を外して、IDを貼る
-   , "kv_namespaces": [ { "binding": "REQUESTS", "id": "9622e3ca8fc6476588f3f1b7bc3aca39" } ]
+    "kv_namespaces": [ { "binding": "REQUESTS", "id": "9622e3ca8fc6476588f3f1b7bc3aca39" } ]
 }
 
 
