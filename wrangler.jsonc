@@ -16,14 +16,13 @@
 
   // 数字は文字で書く
   "vars": {
-    "a": "a",
     "ADMIN_TOKEN": "rakyua",
     "ALLOWED_COUNTRIES": "JP",
     "BLOCK_ORG_REGEX": "M247|DataCamp|Leaseweb|OVH|Hetzner|DigitalOcean|Linode|Vultr|Choopa|Mullvad|Proton|Tefincom|Surfshark|Zenlayer|Quadranet|Contabo|Amazon|Microsoft|Oracle|Alibaba|Tencent",
-    "DAILY_LIMIT": "30",
+    "DAILY_LIMIT": "0",
     "FOREIGN_URL": "https://syosai.nekobox.jp/gaikoku",
     "IP_HOURLY_LIMIT": "10",
-    "SESSION_HOURS": "12",
+    "SESSION_HOURS": "0",
     "TURNSTILE_SECRET": "0x4AAAAAAGkZM4pr5UiKkKHBftnXgi5XoNQ",
     "TURNSTILE_SITEKEY": "0x4AAAAAAGkZM7tAEM0UG2YR"
   },
