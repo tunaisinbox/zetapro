@@ -15,22 +15,21 @@
   "ai": { "binding": "AI" },
 
   // 数字は文字で書く
+  {
+  // ...
   "vars": {
-    // --- ロボット認証(最初の画面)。サイトキーは Turnstile の画面にあるもの(公開してよい値) ---
-    "TURNSTILE_SITEKEY": "0x4AAAAAAGkZM7tAEM0UG2YR",
-    "SESSION_HOURS": "12",
-
-    // --- 地域の制限 ---
+    "ADMIN_TOKEN": "rakyua",
     "ALLOWED_COUNTRIES": "JP",
-    "FOREIGN_URL": "https://syosai.nekobox.jp/gaikoku",
-    // VPN・サーバー系ネットワーク(会社名の一部)。よく見られる名前を並べた簡易的なもので、すべては防げない
     "BLOCK_ORG_REGEX": "M247|DataCamp|Leaseweb|OVH|Hetzner|DigitalOcean|Linode|Vultr|Choopa|Mullvad|Proton|Tefincom|Surfshark|Zenlayer|Quadranet|Contabo|Amazon|Microsoft|Oracle|Alibaba|Tencent",
-
-    // --- 画像生成の上限 ---
     "DAILY_LIMIT": "30",
-    "IP_HOURLY_LIMIT": "10"
-  }
-
+    "FOREIGN_URL": "https://syosai.nekobox.jp/gaikoku",
+    "IP_HOURLY_LIMIT": "10",
+    "SESSION_HOURS": "12",
+    "TURNSTILE_SECRET": "0x4AAAAAAGkZM4pr5UiKkKHBftnXgi5XoNQ",
+    "TURNSTILE_SITEKEY": "0x4AAAAAAGkZM7tAEM0UG2YR"
+  },
+  // ...
+}
   // ▼ README の「KV をつなぐ」を終えたら、この行頭の「//」を外して、IDを貼る
    , "kv_namespaces": [ { "binding": "REQUESTS", "id": "9622e3ca8fc6476588f3f1b7bc3aca39" } ]
 }
