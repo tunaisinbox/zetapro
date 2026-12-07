@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>リクエスト一覧(管理)</title>
+<style>
+:root{--bg:#f6f5ff;--panel:#fff;--ink:#1d2340;--sub:#6b7094;--line:#dedcf3;--accent:#6f5cff;--danger:#d8343f;--chip:#efedff}
+@media (prefers-color-scheme:dark){:root{--bg:#12142a;--panel:#1b1e3a;--ink:#ecebff;--sub:#a4a8cf;--line:#323662;--accent:#9a8cff;--danger:#ff7d86;--chip:#262a52}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;line-height:1.7;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:760px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:24px;margin:0 0 4px}
+p.sub{margin:0 0 18px;color:var(--sub);font-size:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;background:var(--accent);color:#fff}
+button.ghost{background:var(--chip);color:var(--ink)}
+button.del{background:none;color:var(--danger);padding:4px 8px;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row input{flex:1;min-width:200px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cat{font-weight:900;font-size:17px;word-break:break-word}
+.at{color:var(--sub);font-size:12px}
+.lbl{color:var(--sub);font-size:12px;margin-top:8px}
+.txt{white-space:pre-wrap;word-break:break-word;font-size:14px}
+.msg{font-size:14px;margin:8px 0 0;min-height:1.4em}
+.msg.err{color:var(--danger)}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>リクエスト一覧</h1>
+  <p class="sub">カテゴリー追加リクエストの管理ページです。</p>
+
+  <section class="box" id="login">
+    <label for="tok" class="at">合言葉(ADMIN_TOKEN)</label>
+    <div class="row" style="margin-top:6px">
+      <input type="password" id="tok" autocomplete="off" placeholder="合言葉を入力">
+      <button type="button" id="open">ひらく</button>
+    </div>
+    <p class="msg" id="loginMsg" role="status"></p>
+  </section>
+
+  <section id="list" hidden>
+    <div class="bar">
+      <span id="count" class="at"></span>
+      <span class="row">
+        <button type="button" class="ghost" id="reload">更新</button>
+        <button type="button" class="ghost" id="copy">ぜんぶコピー</button>
+        <button type="button" class="ghost" id="logout">閉じる</button>
+      </span>
+    </div>
+    <div id="items"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var token="";
+  var data=[];
+
+  function api(path,opt){
+    opt=opt||{};
+    opt.headers=Object.assign({"Authorization":"Bearer "+token},opt.headers||{});
+    return fetch(path,opt).then(function(r){
+      return r.json().catch(function(){return{}}).then(function(j){
+        if((r.status===401&&j.error==="gate")||(r.status===403&&j.error==="region")){location.reload()}
+        return{status:r.status,j:j};
+      });
+    });
+  }
+  function say(t,err){var m=$("loginMsg");m.textContent=t||"";m.className="msg"+(err?" err":"")}
+
+  function fmt(iso){
+    try{return new Date(iso).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"})}catch(e){return iso}
+  }
+  function add(parent,cls,text){var d=document.createElement("div");d.className=cls;d.textContent=text;parent.appendChild(d);return d}
+
+  function render(){
+    var box=$("items");box.innerHTML="";
+    $("count").textContent=data.length+"件";
+    if(!data.length){add(box,"box at","まだリクエストはありません。");return}
+    data.forEach(function(it){
+      var c=document.createElement("div");c.className="box";
+      var top=document.createElement("div");top.className="bar";top.style.marginBottom="0";
+      add(top,"cat",it.category||"(無題)");
+      var right=document.createElement("span");right.className="row";
+      var at=document.createElement("span");at.className="at";at.textContent=fmt(it.at);right.appendChild(at);
+      var del=document.createElement("button");del.type="button";del.className="del";del.textContent="削除";
+      del.addEventListener("click",function(){
+        if(!confirm("このリクエストを削除しますか?"))return;
+        api("/api/requests/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:it.key})})
+          .then(function(x){if(x.status===200&&x.j.ok){load()}else{alert("削除できませんでした")}});
+      });
+      right.appendChild(del);top.appendChild(right);c.appendChild(top);
+      if(it.options){add(c,"lbl","入れてほしい選択肢");add(c,"txt",it.options)}
+      if(it.note){add(c,"lbl","使いたい場面・補足");add(c,"txt",it.note)}
+      box.appendChild(c);
+    });
+  }
+
+  function load(){
+    say("読み込み中…");
+    return api("/api/requests").then(function(x){
+      if(x.status===200&&x.j.ok){
+        data=x.j.items||[];
+        $("login").hidden=true;$("list").hidden=false;say("");render();
+        try{sessionStorage.setItem("tpm.adm",token)}catch(e){}
+        if(x.j.more)$("count").textContent+="(新しい200件まで表示)";
+      }else{
+        $("login").hidden=false;$("list").hidden=true;
+        try{sessionStorage.removeItem("tpm.adm")}catch(e){}
+        if(x.status===429)say("試行回数が多すぎます。1時間ほど待ってください。",true);
+        else if(x.status===503)say("KV がまだつながっていません(READMEの手順を確認)。",true);
+        else say("合言葉が違います。",true);
+      }
+    }).catch(function(){say("通信できませんでした。",true)});
+  }
+
+  $("open").addEventListener("click",function(){token=$("tok").value;if(token)load()});
+  $("tok").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("open").click()}});
+  $("reload").addEventListener("click",load);
+  $("logout").addEventListener("click",function(){
+    token="";data=[];$("tok").value="";$("list").hidden=true;$("login").hidden=false;say("");
+    try{sessionStorage.removeItem("tpm.adm")}catch(e){}
+  });
+  $("copy").addEventListener("click",function(){
+    var t=data.map(function(it){return["■ "+it.category,"("+fmt(it.at)+")",it.options?"選択肢: "+it.options:"",it.note?"補足: "+it.note:""].filter(Boolean).join("\n")}).join("\n\n");
+    if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){$("count").textContent="コピーしました"},function(){})}
+  });
+
+  try{var saved=sessionStorage.getItem("tpm.adm");if(saved){token=saved;load()}}catch(e){}
+})();
+</script>
+</body>
+</html>
